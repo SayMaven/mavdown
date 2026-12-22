@@ -269,6 +269,36 @@ class TestMavdownCore(unittest.TestCase):
         proc.stderr.close()
         self.assertEqual(proc.returncode, 0)
 
+    def test_twitter_single_photo_is_slide(self):
+        """Uji foto tunggal Twitter/X masuk mode foto/slide (is_slide=True) dan bukan mode video."""
+        from unittest.mock import patch
+        from engines.twitter import get_twitter_info
+
+        mock_tweet = {
+            "text": "Sample art",
+            "author": {"name": "Artist", "screen_name": "artist_x"},
+            "media": {
+                "all": [
+                    {
+                        "type": "photo",
+                        "url": "https://pbs.twimg.com/media/sample.jpg",
+                        "width": 832,
+                        "height": 1216,
+                    }
+                ]
+            },
+            "views": 1000,
+            "likes": 100,
+        }
+        with patch("engines.twitter.get_fxtwitter_data", return_value=mock_tweet):
+            info = get_twitter_info("https://x.com/artist_x/status/123456789")
+            self.assertIsNotNone(info)
+            self.assertTrue(info["is_slide"])
+            self.assertFalse(info["is_video"])
+            self.assertFalse(info["has_audio"])
+            self.assertEqual(info["slide_count"], 1)
+            self.assertEqual(info["duration_string"], "1 Foto HD")
+
 if __name__ == '__main__':
     unittest.main()
 

@@ -44,7 +44,13 @@ namespace Mavdown.Desktop
         {
             try
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log");
+                string logDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "SayMaven",
+                    "Mavdown"
+                );
+                Directory.CreateDirectory(logDir);
+                string path = Path.Combine(logDir, "crash.log");
                 File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{context}]\n{ex}\n\n");
             }
             catch { }

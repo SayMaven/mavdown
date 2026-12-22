@@ -201,10 +201,39 @@ namespace Mavdown.Desktop
             _bridge.OnEngineReady += async () =>
             {
                 EngineStatusText.Text = "MULTI-TIER ENGINE";
-                EngineStatusBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#065F46"));
+                EngineStatusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34D399"));
+                EngineStatusBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#064E3B"));
+                if (TxtStatusIpc != null)
+                {
+                    TxtStatusIpc.Text = "Terhubung";
+                    TxtStatusIpc.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34D399"));
+                }
+                ProgressStatusDot.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
+                StatusDotGlow.Color = (Color)ColorConverter.ConvertFromString("#10B981");
+                ProgressStatusText.Text = "Status: Siap Mengunduh";
                 AppendLog("[SYSTEM] Engine Mavdown berhasil terhubung dan siap.\n");
                 await _bridge.RequestConfigAsync();
                 await _bridge.RequestHistoryAsync(); // Pre-load riwayat di latar belakang saat startup
+            };
+
+            _bridge.OnEngineError += err =>
+            {
+                BtnDownload.IsEnabled = true;
+                BtnStartQueue.IsEnabled = true;
+                _isQueueRunning = false;
+                EngineStatusText.Text = "ENGINE OFFLINE";
+                EngineStatusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FCA5A5"));
+                EngineStatusBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7F1D1D"));
+                if (TxtStatusIpc != null)
+                {
+                    TxtStatusIpc.Text = "Terputus";
+                    TxtStatusIpc.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F87171"));
+                }
+                ProgressStatusDot.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                StatusDotGlow.Color = (Color)ColorConverter.ConvertFromString("#EF4444");
+                ProgressStatusText.Text = "Status: Engine Gagal Terhubung";
+                AppendLog($"\n[ENGINE ERROR] {err}\n");
+                ShowToast("Engine Mavdown tidak aktif. Buka Konsol Log untuk detail.", "error");
             };
 
             _bridge.OnLog += text => AppendLog(text);
@@ -1475,8 +1504,19 @@ namespace Mavdown.Desktop
         #endregion
 
         #region Universal Command Bar Actions
+        private bool EnsureEngineReady()
+        {
+            if (_bridge.IsReady) return true;
+            string msg = _bridge.LastError ?? "Engine Mavdown belum siap atau gagal terhubung.";
+            AppendLog($"[ERROR] {msg}\n");
+            ShowToast("Engine belum siap. Buka Konsol Log untuk detail.", "error");
+            return false;
+        }
+
         private async void OnInspectClick(object sender, RoutedEventArgs e)
         {
+            if (!EnsureEngineReady()) return;
+
             string url = UrlInput.Text.Trim();
             if (string.IsNullOrEmpty(url))
             {
@@ -1509,6 +1549,8 @@ namespace Mavdown.Desktop
 
         private async void OnDownloadClick(object sender, RoutedEventArgs e)
         {
+            if (!EnsureEngineReady()) return;
+
             string url = UrlInput.Text.Trim();
             if (string.IsNullOrEmpty(url))
             {
@@ -1524,7 +1566,7 @@ namespace Mavdown.Desktop
             StatusDotGlow.Color = (Color)ColorConverter.ConvertFromString("#38BDF8");
             AnimateProgressBar(0.0, durationMs: 0);
 
-            string mode = RadioAudio.IsChecked == true ? "audio" : "video";
+            string mode = RadioAudio.IsChecked == true ? "audio_only" : "video";
             string audioFormat = GetSelectedAudioFormat();
             string container = GetSelectedContainer();
             string res = GetSelectedResolution();
@@ -1745,6 +1787,7 @@ namespace Mavdown.Desktop
         private async void OnStartQueueClick(object sender, RoutedEventArgs e)
         {
             if (_isQueueRunning) return;
+            if (!EnsureEngineReady()) return;
             if (_queueItems.Count == 0)
             {
                 AppendLog("[ANTREAN] Antrean unduhan masih kosong.\n");

@@ -15,6 +15,7 @@ namespace Mavdown.Desktop.Services
         private readonly string _pythonScriptPath;
         private readonly string _workingDir;
         private bool _isDisposed;
+        private string _lastStderrLine = "";
 
         public event Action<string>? OnLog;
         public event Action<double, string, string, string, string, string>? OnProgress; // value, text, speed, eta, size_dl, size_total
@@ -25,6 +26,7 @@ namespace Mavdown.Desktop.Services
         public event Action<JsonArray>? OnHistoryLoaded;
         public event Action<JsonObject>? OnConfigLoaded;
         public event Action? OnEngineReady;
+        public event Action<string>? OnEngineError;
         public event Action<string>? OnInfoTitle;
         public event Action<string>? OnInspectError;
         public event Action? OnInspectComplete;
@@ -36,6 +38,7 @@ namespace Mavdown.Desktop.Services
         public event Action<bool, string>? OnBilibiliVerifyResult;
 
         public bool IsReady { get; private set; }
+        public string? LastError { get; private set; }
 
         public PythonBridge(string rootDir)
         {
@@ -72,6 +75,7 @@ namespace Mavdown.Desktop.Services
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     StandardOutputEncoding = System.Text.Encoding.UTF8,
+                    StandardErrorEncoding = System.Text.Encoding.UTF8,
                     StandardInputEncoding = System.Text.Encoding.UTF8
                 };
             }
@@ -89,6 +93,7 @@ namespace Mavdown.Desktop.Services
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     StandardOutputEncoding = System.Text.Encoding.UTF8,
+                    StandardErrorEncoding = System.Text.Encoding.UTF8,
                     StandardInputEncoding = System.Text.Encoding.UTF8
                 };
             }
@@ -109,20 +114,49 @@ namespace Mavdown.Desktop.Services
                 psi.EnvironmentVariables["PATH"] = string.Join(Path.PathSeparator, cleanEntries);
             }
 
+            _lastStderrLine = "";
+            LastError = null;
+            IsReady = false;
+
             _process = new Process { StartInfo = psi, EnableRaisingEvents = true };
             _process.OutputDataReceived += (s, e) => HandleIncomingLine(e.Data);
             _process.ErrorDataReceived += (s, e) =>
             {
                 if (!string.IsNullOrWhiteSpace(e.Data))
                 {
+                    _lastStderrLine = e.Data.Trim();
                     Application.Current?.Dispatcher.Invoke(() => OnLog?.Invoke($"[CORE ERR] {e.Data}\n"));
                 }
             };
+            _process.Exited += (s, e) =>
+            {
+                if (_isDisposed) return;
+                int exitCode = -1;
+                try { exitCode = _process?.ExitCode ?? -1; } catch { }
+                IsReady = false;
+                string detail = string.IsNullOrWhiteSpace(_lastStderrLine)
+                    ? $"Engine berhenti tidak terduga (kode keluar: {exitCode})."
+                    : $"Engine berhenti (kode {exitCode}): {_lastStderrLine}";
+                LastError = detail;
+                Application.Current?.Dispatcher.Invoke(() => OnEngineError?.Invoke(detail));
+            };
 
-            _process.Start();
-            _stdin = _process.StandardInput;
-            _process.BeginOutputReadLine();
-            _process.BeginErrorReadLine();
+            try
+            {
+                _process.Start();
+                _stdin = _process.StandardInput;
+                _process.BeginOutputReadLine();
+                _process.BeginErrorReadLine();
+            }
+            catch (Exception ex)
+            {
+                IsReady = false;
+                string detail = File.Exists(exePath)
+                    ? $"Gagal menjalankan mav_core.exe: {ex.Message}"
+                    : $"Gagal menjalankan Python engine (pastikan Python terpasang atau gunakan installer lengkap): {ex.Message}";
+                LastError = detail;
+                Application.Current?.Dispatcher.Invoke(() => OnEngineError?.Invoke(detail));
+            }
         }
 
         private void HandleIncomingLine(string? line)
@@ -245,11 +279,24 @@ namespace Mavdown.Desktop.Services
         public async Task SendCommandAsync(object payload)
         {
             if (_stdin == null || _process == null || _process.HasExited)
+            {
+                string msg = LastError ?? "Engine Mavdown tidak aktif.";
+                Application.Current?.Dispatcher.Invoke(() => OnLog?.Invoke($"[CORE ERR] Perintah diabaikan: {msg}\n"));
                 return;
+            }
 
-            string json = JsonSerializer.Serialize(payload);
-            await _stdin.WriteLineAsync(json);
-            await _stdin.FlushAsync();
+            try
+            {
+                string json = JsonSerializer.Serialize(payload);
+                await _stdin.WriteLineAsync(json);
+                await _stdin.FlushAsync();
+            }
+            catch (Exception ex)
+            {
+                IsReady = false;
+                LastError = $"Koneksi ke engine terputus: {ex.Message}";
+                Application.Current?.Dispatcher.Invoke(() => OnEngineError?.Invoke(LastError));
+            }
         }
 
         public async Task InspectUrlAsync(string url, string shareText = "", string cookie = "Tidak Ada")

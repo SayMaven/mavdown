@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------
-# MAVDOWN UI CONSTANTS & PALETTES (v1.3.1)
+# MAVDOWN UI CONSTANTS & PALETTES (v1.3.2)
 # ---------------------------------------------------------------------------
 
-APP_VERSION = "1.3.1"
+APP_VERSION = "1.3.2"
 APP_TITLE = f"Maven Downloader v{APP_VERSION}"
 
 # Pemetaan Bahasa Subtitle / Lirik

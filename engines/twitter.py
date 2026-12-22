@@ -13,13 +13,39 @@ def extract_tweet_id(url: str) -> str:
     match = re.search(r'(?:twitter|x)\.com\/(?:[^\/]+\/status\/|status\/|i\/status\/)(\d+)', url or '', re.IGNORECASE)
     return match.group(1) if match else None
 
-def get_fxtwitter_data(tweet_id: str, timeout: int = 12) -> dict:
-    """Mengambil metadata status dari FxTwitter REST API."""
-    api_url = f"https://api.fxtwitter.com/i/status/{tweet_id}"
-    resp = requests.get(api_url, headers=DEFAULT_HEADERS, timeout=timeout)
-    resp.raise_for_status()
-    data = resp.json()
-    return data.get('tweet')
+def get_fxtwitter_data(tweet_id: str, timeout: int = 12, screen_name: str = None) -> dict:
+    """Mengambil metadata status dari FxTwitter REST API dengan retry untuk gangguan sementara."""
+    endpoints = []
+    if screen_name:
+        endpoints.append(f"https://api.fxtwitter.com/{screen_name}/status/{tweet_id}")
+    endpoints.append(f"https://api.fxtwitter.com/i/status/{tweet_id}")
+    endpoints.append(f"https://api.fxtwitter.com/status/{tweet_id}")
+
+    last_err = None
+    for api_url in endpoints:
+        try:
+            resp = requests.get(api_url, headers=DEFAULT_HEADERS, timeout=timeout)
+            resp.raise_for_status()
+            data = resp.json()
+            tweet = data.get('tweet')
+            if tweet:
+                return tweet
+        except Exception as e:
+            last_err = e
+            continue
+
+    if last_err:
+        raise last_err
+    return None
+
+def _extract_screen_name(url: str) -> str:
+    """Ekstraksi username dari URL twitter.com/x.com jika tersedia."""
+    match = re.search(r'(?:twitter|x)\.com\/([^\/]+)\/status\/\d+', url or '', re.IGNORECASE)
+    if match:
+        uname = match.group(1).strip()
+        if uname.lower() not in ('i', 'web', 'status'):
+            return uname
+    return None
 
 def get_twitter_info(url: str) -> dict:
     """Ekstraksi metadata tweet instan untuk preview GUI."""
@@ -27,7 +53,8 @@ def get_twitter_info(url: str) -> dict:
     if not tweet_id:
         return None
     try:
-        tweet = get_fxtwitter_data(tweet_id)
+        screen_name_hint = _extract_screen_name(url)
+        tweet = get_fxtwitter_data(tweet_id, screen_name=screen_name_hint)
         if not tweet:
             return None
         
@@ -83,7 +110,7 @@ def get_twitter_info(url: str) -> dict:
         if all_media:
             first_m = all_media[0]
             m_type = first_m.get('type')
-            if m_type in ('video', 'gif'):
+            if m_type in ('video', 'gif') and len(all_media) == 1:
                 is_video = True
                 dur_float = first_m.get('duration') or 0
                 duration = int(dur_float)
@@ -111,12 +138,12 @@ def get_twitter_info(url: str) -> dict:
                         mp4_variants.sort(key=lambda x: x.get('bitrate', 0), reverse=True)
                         video_url = mp4_variants[0].get('url')
             else:
-                is_slide = len(all_media) > 1
+                is_slide = True
                 slide_count = len(all_media)
                 w = first_m.get('width') or 1200
                 h = first_m.get('height') or 800
                 res_lbl = "HD Original"
-                dur_str = f"{slide_count} Foto" if is_slide else "1 Foto HD"
+                dur_str = f"{slide_count} Foto" if slide_count > 1 else "1 Foto HD"
 
         clean_title = text.splitlines()[0][:100] if text else 'Twitter Media'
         display_title = f"{author}: {clean_title}" if author != 'Twitter User' else clean_title
@@ -131,6 +158,7 @@ def get_twitter_info(url: str) -> dict:
             'slide_count': slide_count,
             'media_count': len(all_media),
             'is_video': is_video,
+            'has_audio': is_video,
             'video_url': video_url,
             'duration': duration,
             'duration_string': dur_str,
@@ -168,7 +196,7 @@ def download_twitter(url: str, output_dir: str, ui_queue=None, options=None, abo
         ui_queue.put({"type": "log", "text": f"[TIER 1] Menghubungi FxTwitter API (ID: {tweet_id})...\n"})
 
     try:
-        tweet = get_fxtwitter_data(tweet_id)
+        tweet = get_fxtwitter_data(tweet_id, screen_name=_extract_screen_name(url))
         if not tweet:
             if ui_queue:
                 ui_queue.put({"type": "log", "text": "[TIER 1] Data tweet tidak ditemukan. Beralih ke Tier 2...\n"})

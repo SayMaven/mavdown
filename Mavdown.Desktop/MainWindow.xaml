@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:models="clr-namespace:Mavdown.Desktop.Models"
         mc:Ignorable="d"
-        Title="Maven Downloader v1.3.1" 
+        Title="Maven Downloader v1.3.2" 
         Height="880" Width="1420"
         MinHeight="750" MinWidth="1180"
         WindowStartupLocation="CenterScreen"
@@ -63,11 +63,11 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="MAVDOWN" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource BrushTextTitle}" />
                                 <Border Background="{DynamicResource BrushNavActiveBg}" CornerRadius="6" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="v1.3.1" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushNavActiveFg}" />
+                                    <TextBlock Text="v1.3.2" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushNavActiveFg}" />
                                 </Border>
                             </StackPanel>
-                            <Border x:Name="EngineStatusBadge" Background="#064E3B" CornerRadius="6" Padding="6,1" Margin="0,3,0,0" HorizontalAlignment="Left">
-                                <TextBlock x:Name="EngineStatusText" Text="MULTI-TIER ENGINE" FontSize="9" FontWeight="Bold" Foreground="#34D399" />
+                            <Border x:Name="EngineStatusBadge" Background="#78350F" CornerRadius="6" Padding="6,1" Margin="0,3,0,0" HorizontalAlignment="Left">
+                                <TextBlock x:Name="EngineStatusText" Text="MENGHUBUNGKAN..." FontSize="9" FontWeight="Bold" Foreground="#FCD34D" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -887,7 +887,7 @@
                                 <Grid Margin="0,0,0,14">
                                     <TextBlock Text="Pengaturan &amp; Tentang" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextTitle}" VerticalAlignment="Center" />
                                     <Border Background="{DynamicResource BrushNavActiveBg}" CornerRadius="6" Padding="8,3" HorizontalAlignment="Right">
-                                        <TextBlock Text="v1.3.1" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushNavActiveFg}" />
+                                        <TextBlock Text="v1.3.2" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushNavActiveFg}" />
                                     </Border>
                                 </Grid>
 
@@ -1069,7 +1069,7 @@
                                             <Border Grid.Column="3" Background="{DynamicResource BrushGatefoldSegmentBg}" BorderBrush="{DynamicResource BrushBorderDark}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="Python IPC Daemon" FontSize="10" Foreground="{DynamicResource BrushTextDim}" />
-                                                    <TextBlock x:Name="TxtStatusIpc" Text="Terhubung" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushAccentIndigo}" Margin="0,2,0,0" />
+                                                    <TextBlock x:Name="TxtStatusIpc" Text="Menghubungkan..." FontSize="11" FontWeight="Bold" Foreground="#FCD34D" Margin="0,2,0,0" />
                                                 </StackPanel>
                                             </Border>
                                         </Grid>
@@ -1092,7 +1092,7 @@
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Maven Downloader (Mavdown)" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource BrushTextTitle}" />
-                                                <TextBlock Text="Versi v1.3.1  --  Multi-Tier Engine Architecture" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="0,2,0,0" />
+                                                <TextBlock Text="Versi v1.3.2  --  Multi-Tier Engine Architecture" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="0,2,0,0" />
                                                 <TextBlock Text="Dikembangkan oleh SayMaven" FontSize="11" Foreground="{DynamicResource BrushTextDim}" Margin="0,2,0,0" />
                                             </StackPanel>
                                         </Grid>
@@ -1164,12 +1164,12 @@
                         <Grid Margin="0,0,0,9">
                             <!-- Left: Status Indicator Dot, Phase Label, and Percentage Badge -->
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border x:Name="ProgressStatusDot" Width="8" Height="8" CornerRadius="4" Background="#10B981" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Border x:Name="ProgressStatusDot" Width="8" Height="8" CornerRadius="4" Background="#F59E0B" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <Border.Effect>
-                                        <DropShadowEffect x:Name="StatusDotGlow" BlurRadius="6" Color="#10B981" ShadowDepth="0" Opacity="0.8" />
+                                        <DropShadowEffect x:Name="StatusDotGlow" BlurRadius="6" Color="#F59E0B" ShadowDepth="0" Opacity="0.8" />
                                     </Border.Effect>
                                 </Border>
-                                <TextBlock x:Name="ProgressStatusText" Text="Status: Siap Mengunduh" FontSize="12" FontWeight="SemiBold" Foreground="#F3F4F6" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ProgressStatusText" Text="Status: Menghubungkan ke engine..." FontSize="12" FontWeight="SemiBold" Foreground="#F3F4F6" VerticalAlignment="Center" />
 
                                 <!-- Percentage Chip Badge -->
                                 <Border x:Name="ProgressPercentBadge" Background="#111C2E" BorderBrush="#1E3A5F" BorderThickness="1" CornerRadius="5" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">

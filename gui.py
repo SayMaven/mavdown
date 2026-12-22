@@ -1,5 +1,5 @@
 """
-Mavdown GUI Gateway (v1.3.1)
+Mavdown GUI Gateway (v1.3.2)
 Re-exports App from the modular ui/ package.
 """
 from ui import App, APP_VERSION, APP_TITLE
