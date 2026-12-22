@@ -515,7 +515,7 @@ def build_settings_view(app, parent):
 
     try:
         from PIL import Image
-        logo_path = os.path.join(BASE_DIR, "assets", "waifu_icon.png")
+        logo_path = os.path.join(BASE_DIR, "assets", "mavdown_logo.png")
         if os.path.exists(logo_path):
             img_raw = Image.open(logo_path)
             logo_ctk = ctk.CTkImage(light_image=img_raw, dark_image=img_raw, size=(48, 48))

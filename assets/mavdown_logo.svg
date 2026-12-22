@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mavdown Logo">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="128" cy="128" r="112" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="#13223B" />
+  <circle cx="128" cy="128" r="112" fill="#1B3256" />
+
+  <g clip-path="url(#circleClip)">
+    <g transform="translate(128 128) scale(1.2727) translate(-128 -128)">
+      <path d="M24 146 C64 126 96 164 140 142 C176 124 206 140 236 132 L236 226 L24 226 Z" fill="#3560A8" />
+      <path d="M28 164 C52 108 106 66 164 78 C196 85 218 108 220 132 C202 108 176 100 150 106 C116 114 96 146 98 182 L28 182 Z" fill="#5588DD" />
+      <path d="M48 134 C72 96 116 74 162 82 C188 87 206 100 216 118 C202 102 182 94 156 98 C118 103 86 128 72 162 Z" fill="#9BC0F5" />
+      <path d="M24 176 C68 156 104 192 152 172 C186 158 212 170 236 164 L236 226 L24 226 Z" fill="#5588DD" />
+      <path d="M24 196 C70 182 110 208 162 190 C192 180 214 188 236 184 L236 226 L24 226 Z" fill="#2A4D8A" />
+
+      <path d="M128 84 L128 156" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" />
+      <path d="M94 126 L128 160 L162 126" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <circle cx="128" cy="128" r="112" fill="none" stroke="#5588DD" stroke-width="4" opacity="0.45" />
+</svg>

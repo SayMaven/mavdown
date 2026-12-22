@@ -117,10 +117,10 @@ namespace Mavdown.Desktop
         {
             try
             {
-                string iconPath = Path.Combine(rootDir, "assets", "waifu_icon.png");
+                string iconPath = Path.Combine(rootDir, "assets", "mavdown_logo.png");
                 if (!File.Exists(iconPath))
                 {
-                    iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "waifu_icon.png");
+                    iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "mavdown_logo.png");
                 }
                 if (File.Exists(iconPath))
                 {

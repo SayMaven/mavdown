@@ -15,7 +15,7 @@ class SettingsWindow(ctk.CTkToplevel):
         self._app = parent
 
         try:
-            icon_path = os.path.join(BASE_DIR, "assets", "waifu_icon.ico")
+            icon_path = os.path.join(BASE_DIR, "assets", "mavdown_logo.ico")
             self.after(200, lambda: self.iconbitmap(icon_path))
         except Exception:
             pass

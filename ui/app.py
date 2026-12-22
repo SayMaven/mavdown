@@ -46,7 +46,7 @@ class App(ctk.CTk):
         ctk.set_default_color_theme("blue")
 
         try:
-            icon_path = os.path.join(BASE_DIR, "assets", "waifu_icon.ico")
+            icon_path = os.path.join(BASE_DIR, "assets", "mavdown_logo.ico")
             self.iconbitmap(icon_path)
         except Exception:
             pass

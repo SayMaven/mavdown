@@ -1,189 +1,215 @@
-# Maven Downloader (Mavdown) v1.3.2
+<div align="center">
+  <img src="assets/mavdown_logo.svg" alt="Maven Downloader Logo" width="112" height="112" />
+  <h1>Maven Downloader (Mavdown)</h1>
+  <p><strong>Desktop media studio for fast, watermark-free video, photo album, Ugoira, and audio downloads powered by a Multi-Tier Engine architecture.</strong></p>
 
-![Maven Downloader Screenshot](https://res.cloudinary.com/ds4a54vuy/image/upload/v1790796075/Screenshot_mavdown_1_2.png)
+  <p>
+    <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-1B3256?style=flat-square" alt="Windows 10/11 x64" />
+    <img src="https://img.shields.io/badge/frontend-.NET%2010%20WPF-3560A8?style=flat-square" alt=".NET 10 WPF" />
+    <img src="https://img.shields.io/badge/core-Python%203.10%2B-2A4D8A?style=flat-square" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/license-MIT-5588DD?style=flat-square" alt="MIT License" />
+  </p>
 
-**Maven Downloader (Mavdown)** is an enterprise-grade desktop media studio designed to extract and download video streams, full-resolution photo slide albums, and master audio from dozens of global platforms with high throughput and an advanced Multi-Tier Engine architecture.
+  <p>
+    <a href="#key-features">Features</a> &middot;
+    <a href="#supported-platforms">Platforms</a> &middot;
+    <a href="#getting-started">Getting Started</a> &middot;
+    <a href="#architecture">Architecture</a> &middot;
+    <a href="#testing--ci">Testing</a> &middot;
+    <a href="#license">License</a>
+  </p>
+</div>
 
-Mavdown offers two synchronized frontends:
-1. **Mavdown C# .NET 10 Desktop Edition** (`Mavdown.Desktop`): A state-of-the-art WPF studio application featuring subtle noise backdrop textures, cover-adaptive dynamic color grading, hardware-accelerated sub-pixel rendering, and asynchronous JSON-RPC IPC communication.
-2. **Mavdown Python Native Edition** (`mavdown.py`): A cross-platform CustomTkinter studio interface with instant clipboard detection, queuing workflows, and integrated telemetry.
+<br />
 
-Both editions interface directly with a unified backend consisting of a **Tier 1 Fast REST & Scraper Engine** (sub-second media extraction without watermarks for Douyin, TikTok, Instagram, Twitter/X, Pinterest, Facebook, and Bilibili) and an enterprise **Tier 2 Fallback Engine** (yt-dlp, aria2c 16x multi-connection acceleration, FFmpeg, and an embedded Node.js JavaScript runtime).
+<p align="center">
+  <img src="https://res.cloudinary.com/ds4a54vuy/image/upload/v1790796075/Screenshot_mavdown_1_2.png" alt="Maven Downloader Studio Screenshot" width="900" />
+</p>
+
+---
+
+## Overview
+
+**Maven Downloader (Mavdown)** combines a modern **C# .NET 10 WPF desktop studio** (`Mavdown.Desktop`) with a **Python Multi-Tier Engine** (`mav_core.py`) communicating over bidirectional UTF-8 JSON-RPC IPC. A legacy **Python CustomTkinter** interface (`mavdown.py`) is also included for cross-platform development.
+
+- **Tier 1 (Fast REST & Scraper Engines):** Sub-second metadata inspection, watermark-free video streams, and full-resolution photo albums for supported platforms.
+- **Tier 2 (Enterprise Fallback):** `yt-dlp` paired with `aria2c` (up to 16 concurrent connections), `FFmpeg` / `FFprobe`, and an embedded `Node.js` runtime for YouTube JS challenges.
+- **End-User Standalone Releases:** Release installers bundle a compiled `mav_core.exe` alongside a self-contained `.NET 10` WPF runtime, requiring no separate Python or .NET installation.
 
 ---
 
 ## Key Features
 
-### 1. Dual-Frontend Studio Architecture
-- **C# .NET 10 WPF Frontend**:
-  - High-performance, memory-efficient desktop interface built with modern XAML and Windows Presentation Foundation.
-  - Cover-Adaptive Gatefold Dynamic Palette: Extracts dominant visual accents from media thumbnails and shifts ambient theme lighting smoothly.
-  - Studio Layout: 50% enlarged media inspector panel, integrated single-click URL clear button, contextual column telemetry headers (Views, Likes, Comments, Shares, Upload Dates), and responsive quality chips.
-  - Asynchronous IPC: Communicates with `mav_core.py` over bidirectional UTF-8 JSON-RPC streams.
-- **Python CustomTkinter Frontend**:
-  - Native Python desktop interface built on CustomTkinter with real-time UI queue polling and inline settings management.
+### Modern Desktop Studio (`Mavdown.Desktop`)
+- **Perceptual OKLCH Dynamic Palette:** `GatePaletteService` extracts dominant tones from media cover art and derives every surface, border, hover state, and text tone purely in OKLCH space with constant hue and enforced contrast.
+- **Theme Modes:** Switch between *Dark Adaptive*, *Auto Dynamic*, and *Static Dark* modes.
+- **Adaptive Studio Controls:** Automatically switches between Video/Audio parameters, Photo/Slide HD mode, and Pixiv Ugoira (`MP4` / `GIF`) mode based on inspected media.
+- **Full Preference Persistence:** Automatically saves and restores extraction mode, container, video/audio codecs, resolution, audio format and bitrate, subtitle presets and ISO codes, option toggles, theme mode, and `yt-dlp` update channel.
+- **Engine Health Monitoring:** Live IPC status badge (`MULTI-TIER ENGINE` / `ENGINE OFFLINE`) with clear error reporting if the backend stops unexpectedly.
 
-### 2. Multi-Tier Engine Architecture
-- **Tier 1 (Fast REST Engines)**: Connects directly through lightweight API endpoints and mirror scrapers without CPU overhead, producing pure watermark-free HD video streams and master-resolution photo slide albums in under one second.
-- **Tier 2 (Enterprise Fallback)**: Powered by yt-dlp paired with an internal Node.js JavaScript runtime to solve YouTube cipher challenges (Anti-403 Forbidden).
-- **Multi-Thread Acceleration**: Native support for aria2c utilizing up to 16 concurrent connections to saturate high-speed network connections.
+### Download & Media Processing
+- **Multi-Thread Acceleration:** Optional `aria2c` 16-connection acceleration for large streams.
+- **UTF-8 Safe Output:** Passes `--encoding utf-8` to `yt-dlp` so Japanese, Chinese, Korean, and other non-ASCII titles render accurately in the console on Windows.
+- **Thumbnail & Metadata Embedding:** Embeds JPEG cover art and metadata via `FFmpeg` / `yt-dlp` for MP4, MKV, MOV, MP3, M4A, and FLAC outputs.
+- **Multi-Candidate Thumbnail Resolver:** Scores platform cover variants, verifies image integrity with Pillow, falls back to `FFmpeg` stream frame capture, and walks down YouTube's thumbnail resolution chain.
+- **Subtitle & Lyrics Automation:** Downloads and embeds soft subtitles (default active P0 track) for videos, or generates synchronized `.lrc` lyrics files in audio-only mode.
+- **Batch Queue & Clipboard Monitor:** Queue multiple URLs manually or import from `.txt` files, with optional automatic clipboard URL detection and share-text sanitization.
 
-### 3. Multi-Candidate Thumbnail Fallback System
-- **Intelligent Variant Scoring**: Automatically gathers all available thumbnail candidate URLs from platform CDN servers (creator-curated cover art, dynamic WebP animations, and origin frame captures).
-- **Creator Artwork Prioritization**: Resolves custom high-resolution creator covers (such as Douyin `sc=cover` and TikTok `cover`) over raw frame-0 images.
-- **Pillow Byte Verification**: Every candidate thumbnail is tested and verified for format integrity using Pillow (`Image.open().verify()`) before rendering.
-- **FFmpeg Stream Frame Capture**: If remote image CDNs fail or return 403 Forbidden, Mavdown automatically invokes FFmpeg to capture a clean 1-second video frame directly from the media stream (`ffmpeg -ss 00:00:01 -i <video_url> ...`).
-- **YouTube Thumbnail Progression**: In Tier 2, if YouTube's `maxresdefault.jpg` returns HTTP 404, the system automatically walks down the resolution chain (`sddefault.jpg`, `hqdefault.jpg`, `mqdefault.jpg`) without displaying placeholder errors.
+### Download History Library
+- **Startup Preloading & Background Healing:** Loads history quickly with cached thumbnails, server cover priority, and automatic metadata enrichment.
+- **Rich Technical Metadata:** Displays platform badges, format tags, creator attribution, resolution, duration, and file size.
+- **Quick Actions & Search:** Instant search by title, creator, platform, or format, with one-click media playback and Explorer reveal.
 
-### 4. Comprehensive Platform Support
-- **Douyin**: 
-  - Dual-engine parallel execution combining SnapDouyin and Cloud Engine for 2K/4K UHD resolution, creator cover art, and complete multi-line descriptions.
-  - Automatic background music (BGM) extraction and lossless photo slide album separation.
-  - Automatic share-text sanitization: extracts and isolates clean URLs from promotional Chinese text via paste actions and keyboard shortcuts.
-- **TikTok**:
-  - Watermark-free HD video downloads and automatic sorting of full-resolution photo albums into dedicated folders tagged with `[TikTok Slide]`, alongside original MP3 audio.
-  - Multi-candidate cover art detection (`cover`, `dynamic_cover`, `origin_cover`).
-- **Instagram**:
-  - Downloads Reels, regular video posts, and multi-photo Carousel Albums directly into organized directories.
-- **Twitter / X**:
-  - Multi-bitrate HD video stream selection, original-resolution photo album downloads, and engagement statistics.
-- **Pinterest**:
-  - Pristine MP4 video downloads and automatic upscaling of image Pins to original master resolution (`/originals/`) with adaptive parameter controls.
-- **Bilibili**:
-  - Multi-resolution stream extraction with automated Akamai CDN rate-limit mitigations (Error 492) to prevent mid-stream connection drops.
-- **YouTube**:
-  - Support for resolutions up to 4K UHD 60FPS HDR, selective codec filtering (H.264, VP9, AV1), MP3/M4A high-fidelity audio extraction, soft-subtitle embedding, and automated ID3 metadata/cover art injection.
-- **Other Platforms**: SoundCloud, Facebook, Vimeo, Twitch, Reddit, Dailymotion, NicoNico, and thousands of platforms supported across the yt-dlp ecosystem.
-
-### 5. Download History Library
-- **Visual Thumbnail Previews**: Dedicated 16:9 preview containers with smooth rounded corners for every history item.
-- **Comprehensive Technical Metadata**: Platform badges, container tags, creator attribution, exact pixel dimensions, duration, and file size.
-- **Context-Aware Action Buttons**: Contextual playback for videos and direct folder navigation in Windows File Explorer.
-- **Real-Time Search & Filtering**: Instant filter bar allowing users to search download history dynamically by title, creator, platform, or file format.
-
-### 6. Storage Architecture & System Security
-- **User Data Isolation (%LOCALAPPDATA%)**:
-  - Configuration files (`config.json`), history database (`history.json`), and thumbnail caches are stored strictly in `%LOCALAPPDATA%\SayMaven\Mavdown\`.
-  - Guarantees full read/write permissions without triggering Windows User Account Control (UAC) administrator prompts, even when installed in protected directories like `C:\Program Files`.
-  - Ensures preferences and download histories persist untouched across updates and reinstallations.
-- **Automatic Migration**: Automatically detects and migrates legacy configurations from the portable application folder to the user data directory.
+### Storage & Reliability
+- **Isolated User Data (`%LOCALAPPDATA%`):** Stores `config.json`, `history.json`, thumbnail caches, updated `yt-dlp` binaries, and `crash.log` in `%LOCALAPPDATA%\SayMaven\Mavdown\`, avoiding UAC permission issues when installed in `C:\Program Files`.
+- **Platform Organization:** Optionally sorts downloads into dedicated subfolders (`Mavdown_YouTube`, `Mavdown_TikTok`, `Mavdown_Pixiv`, etc.).
+- **Session Persistence:** Supports browser cookie selection plus dedicated session sign-in for Pixiv and Bilibili.
 
 ---
 
-## Directory Structure
+## Supported Platforms
+
+| Platform | Engine Tier | Highlights |
+| --- | --- | --- |
+| **YouTube** | Tier 2 (`yt-dlp` + `Node.js`) | Up to 4K UHD 60FPS HDR, H.264 / VP9 / AV1 selection, MP3/M4A/FLAC/WAV/OPUS audio, soft subtitles, cover embedding |
+| **TikTok** | Tier 1 + Tier 2 | Watermark-free HD video, `[TikTok Slide]` photo albums, original audio, multi-candidate covers |
+| **Douyin** | Tier 1 + Tier 2 | Dual-engine UHD extraction, share-text URL sanitizer, photo slides, BGM extraction |
+| **Instagram** | Tier 1 + Tier 2 | Reels, video posts, and multi-photo carousel albums |
+| **Twitter / X** | Tier 1 + Tier 2 | Multi-endpoint FxTwitter API with retry, single-photo and multi-media HD downloads, multi-bitrate video |
+| **Pinterest** | Tier 1 + Tier 2 | MP4 video, GIF, and automatic `/originals/` master image resolution |
+| **Pixiv** | Tier 1 | Illustrations, multi-page manga, Ugoira (`MP4` / `GIF`), browser CDP session login |
+| **Bilibili** | Tier 1 + Tier 2 | Multi-resolution extraction, session support, guest Akamai rate-limit mitigation (Error 492) |
+| **Facebook** | Tier 1 + Tier 2 | Public videos, Reels, and HD photo posts |
+| **Direct Media URLs** | Tier 1 (`generic.py`) | Instant inspection and download for direct image, video, and audio links |
+| **Other Sites** | Tier 2 (`yt-dlp`) | SoundCloud, Vimeo, Twitch, Reddit, Dailymotion, NicoNico, and thousands more |
+
+---
+
+## Architecture
+
+```text
+Mavdown.Desktop (C# .NET 10 WPF) / ui/ (Python CustomTkinter)
+                         |
+           UTF-8 JSON-RPC IPC (mav_core.py / mav_core.exe)
+                         |
+            +------------+------------+
+            |                         |
+   Tier 1: Fast Engines      Tier 2: Fallback Engine
+   (engines/router.py)       (downloader.py)
+            |                         |
+   tiktok, douyin,           yt-dlp + aria2c (16x)
+   instagram, twitter,       + FFmpeg / FFprobe
+   pinterest, facebook,      + Node.js JS runtime
+   bilibili, pixiv, generic
+```
+
+### Repository Structure
 
 ```text
 mavdown/
-├── .github/
-│   └── workflows/ci.yml   # Automated GitHub Actions CI workflow
-├── assets/                # Application icons and branding graphics
-├── bin/                   # Self-contained binaries (yt-dlp.exe, aria2c.exe, ffmpeg.exe, ffprobe.exe, node.exe)
-├── downloads/             # Default media downloads directory
-├── engines/               # Fast Tier 1 Scraping Engines
-│   ├── base.py            # Stream download utilities, ffprobe probing, thumbnail embedding, remuxing
-│   ├── router.py          # Platform detection router & intelligent engine dispatcher
-│   ├── douyin.py          # Douyin engine (SnapDouyin UHD, Cloud API, Aweme)
-│   ├── tiktok.py          # TikTok engine (TikWM, multi-candidate cover resolver)
-│   ├── instagram.py       # Instagram engine (Reels, Posts, Multi-photo Carousels)
-│   ├── twitter.py         # Twitter/X engine (REST API, multi-media extractor)
-│   ├── pinterest.py       # Pinterest engine (HD Originals scraper & MP4 videos)
-│   ├── bilibili.py        # Bilibili engine (Stream parser & CDN safety)
-│   └── facebook.py        # Facebook engine (Public & SD/HD video parser)
-├── Mavdown.Desktop/       # C# .NET 10 WPF Desktop Application
-│   ├── App.xaml           # WPF Application definition & resources
-│   ├── MainWindow.xaml    # Main WPF Studio layout & styling
-│   ├── MainWindow.xaml.cs # WPF Studio logic, dynamic palette, & UI queue dispatcher
-│   ├── Models/            # Data models (HistoryItem, QueueItem)
-│   ├── Services/          # PythonBridge IPC daemon & GatePaletteService
-│   └── Assets/            # Noise backdrop texture & UI icons
-├── tests/                 # Automated unit test suite
-│   ├── __init__.py        # Test package initialization
-│   └── test_core.py       # Unit tests (platform router, sanitizer, formatters, history CRUD, temp cleaner)
-├── ui/                    # Modular CustomTkinter user interface architecture
-│   ├── app.py             # Main GUI controller, event bindings, UI queue processor
-│   ├── constants.py       # Color palettes, quick preset configs, platform regex patterns
-│   ├── sidebar.py         # Sidebar navigation, quick preset switcher, and status telemetry
-│   ├── studio_view.py     # Media inspection studio & download parameter panel
-│   ├── queue_view.py      # Batch download queue & text file URL importer
-│   ├── history_view.py    # Visual download library with thumbnail previews & live search
-│   ├── log_view.py        # Real-time streaming diagnostic log console
-│   ├── settings_view.py   # Inline settings panel for directories, proxies, cookies, & updates
-│   └── widgets.py         # Custom modern UI widgets (ThemedDropdown)
-├── config.py              # Path resolution manager, preferences handler, & AppData isolation
-├── config.json            # (Generated) User preferences, update channels, and active cookies
-├── downloader.py          # Core download orchestrator, multi-candidate thumbnail resolver, & yt-dlp builder
-├── gui.py                 # Backward-compatibility gateway exporting the App controller
-├── history.py             # Thread-safe download history manager, thumbnail caching, & auto-healing
-├── mav_core.py            # Headless JSON-RPC / IPC Core Daemon for C# WPF Frontend
-├── mavdown.py             # Python CustomTkinter application entry point
-├── requirements.txt       # Python dependency specifications
-├── AGENTS.md              # Technical engineering architecture & developer guidelines
-├── .gitignore             # Git ignore specifications
-└── LICENSE                # MIT License
+├── .github/workflows/ci.yml   # GitHub Actions CI workflow
+├── assets/                    # Active logo (SVG/PNG/ICO), alternate logo, installer art, archived icons
+│   ├── mavdown_logo.svg       # Primary Wave Crest vector logo
+│   ├── mavdown_logo_anchor.svg# Alternate Sea Anchor vector logo
+│   ├── mavdown_logo.png       # 256x256 RGBA desktop app icon
+│   ├── mavdown_logo.ico       # Multi-size Windows icon
+│   └── old/                   # Archived previous icons
+├── bin/                       # Local binaries (yt-dlp, aria2c, ffmpeg, ffprobe, node)
+├── docs/
+│   └── PIXIV_IMPLEMENT.md     # Pixiv integration notes
+├── engines/                   # Tier 1 platform engines & router
+│   ├── base.py                # Streaming downloads, ffprobe probing, remuxing, cover embedding
+│   ├── router.py              # Platform detection & engine dispatcher
+│   ├── bilibili.py
+│   ├── douyin.py
+│   ├── facebook.py
+│   ├── generic.py
+│   ├── instagram.py
+│   ├── pinterest.py
+│   ├── pixiv.py
+│   ├── tiktok.py
+│   └── twitter.py
+├── Mavdown.Desktop/           # C# .NET 10 WPF Desktop Edition
+│   ├── App.xaml               # OKLCH palette tokens & control templates
+│   ├── App.xaml.cs            # Startup & %LOCALAPPDATA% crash logging
+│   ├── MainWindow.xaml        # Studio layout
+│   ├── MainWindow.xaml.cs     # UI logic, persistence, IPC event wiring
+│   ├── Models/                # HistoryItem, QueueItem
+│   └── Services/              # PythonBridge & GatePaletteService
+├── tests/
+│   └── test_core.py           # Core unit tests
+├── ui/                        # Python CustomTkinter Edition
+├── config.py                  # Config, binary resolution & %LOCALAPPDATA% isolation
+├── downloader.py              # Download orchestrator & yt-dlp command builder
+├── gui.py                     # Backward-compatibility GUI gateway
+├── history.py                 # Thread-safe history manager & thumbnail cache
+├── mav_core.py                # Headless JSON-RPC daemon
+├── mavdown.py                 # CustomTkinter entry point
+├── requirements.txt           # Python dependencies
+├── AGENTS.md                  # Architecture & engineering guidelines
+└── LICENSE                    # MIT License
 ```
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-- **Operating System**: Windows 10 or Windows 11 (64-bit).
-- **Python**: Version 3.10 or higher.
-- **.NET SDK** (for C# WPF Edition): .NET 10.0 SDK.
+### Prerequisites (Source Development)
+- **OS:** Windows 10 or Windows 11 (64-bit)
+- **Python:** 3.10 or higher
+- **.NET SDK:** .NET 10.0 SDK (for `Mavdown.Desktop`)
 
 ### Installation
-Clone this repository and install the Python dependencies:
+
 ```bash
 git clone https://github.com/SayMaven/mavdown.git
 cd mavdown
 pip install -r requirements.txt
 ```
 
-### Binary Dependencies (`bin/` Directory)
-Ensure the following binaries are placed inside the `bin/` directory:
-- `yt-dlp.exe` (Primary fallback download engine)
-- `ffmpeg.exe` & `ffprobe.exe` (Media processing, codec probing, and cover art injection)
-- `aria2c.exe` (Multi-connection download acceleration)
-- `node.exe` (JavaScript runtime for YouTube cipher decryption)
+Place the required runtime binaries in `bin/`:
+- `yt-dlp.exe`
+- `ffmpeg.exe` and `ffprobe.exe`
+- `aria2c.exe`
+- `node.exe`
 
----
+### Running from Source
 
-## Running the Application
-
-### Option A: C# .NET 10 Desktop Edition (Recommended)
-Run the modern WPF studio interface:
+**C# .NET 10 WPF Edition (Recommended):**
 ```bash
 dotnet run --project Mavdown.Desktop
 ```
 
-Or build a release executable:
+Build Release output:
 ```bash
-dotnet build Mavdown.Desktop -c Release
+dotnet build Mavdown.Desktop/Mavdown.Desktop.csproj -c Release
 ```
 
-### Option B: Python CustomTkinter Edition
-Run the Python native desktop interface:
+**Python CustomTkinter Edition:**
 ```bash
 python mavdown.py
 ```
 
 ---
 
-## Automated Testing & CI
-
-Execute the unit test suite and verify Python bytecode compilation:
+## Testing & CI
 
 ```bash
-# Execute the full unit test suite
-python -m unittest discover tests
+# Run unit tests
+python -m unittest discover -s tests
 
-# Verify Python bytecode compilation across all modules
+# Verify Python syntax across modules
 python -c "import compileall; compileall.compile_dir('.', quiet=1)"
 ```
 
-The GitHub Actions CI workflow (`.github/workflows/ci.yml`) automatically executes bytecode verification and the unit test suite on every push and pull request across Windows Server virtual environments.
+GitHub Actions (`.github/workflows/ci.yml`) automatically runs syntax verification and unit tests on Windows Server for every push and pull request.
 
 ---
 
+## Contributing & Guidelines
+
+See [AGENTS.md](AGENTS.md) for architecture details, thread-safety conventions (`ui_queue`), and UI typography rules.
+
 ## License
-This project is licensed under the [MIT License](LICENSE). You are free to use, modify, and distribute it for personal and educational purposes.
+
+Released under the [MIT License](LICENSE).

@@ -20,7 +20,7 @@ def build_sidebar(app, parent):
     brand_box.pack(fill="x", pady=(0, 16))
 
     try:
-        logo_path = os.path.join(BASE_DIR, "assets", "waifu_icon.png")
+        logo_path = os.path.join(BASE_DIR, "assets", "mavdown_logo.png")
         if os.path.exists(logo_path):
             img_raw = Image.open(logo_path)
             logo_ctk = ctk.CTkImage(light_image=img_raw, dark_image=img_raw, size=(34, 34))

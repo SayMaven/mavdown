@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mavdown Logo - Sea Anchor">
+  <defs>
+    <clipPath id="tile">
+      <rect x="0" y="0" width="256" height="256" rx="58" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="#5588DD" />
+
+  <g clip-path="url(#tile)">
+    <path d="M0 166 C48 144 96 190 148 164 C192 142 224 166 256 154 L256 256 L0 256 Z" fill="#3C6DC0" />
+    <path d="M0 198 C56 176 112 222 172 194 C208 178 232 196 256 188 L256 256 L0 256 Z" fill="#23447E" />
+    <path d="M0 166 C48 144 96 190 148 164 C192 142 224 166 256 154" fill="none" stroke="#9FC4F8" stroke-width="5" />
+
+    <circle cx="128" cy="64" r="15" fill="none" stroke="#FFFFFF" stroke-width="14" />
+    <rect x="119" y="79" width="18" height="106" rx="9" fill="#FFFFFF" />
+    <rect x="92" y="98" width="72" height="14" rx="7" fill="#FFFFFF" />
+    <path d="M72 132 C72 172 100 194 128 194 C156 194 184 172 184 132" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+    <path d="M58 142 L72 122 L88 139" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M168 139 L184 122 L198 142" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M111 186 L128 209 L145 186 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" />
+  </g>
+</svg>
